@@ -1,16 +1,56 @@
-
 name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Nama aplikasi"
+        required: true
+        type: string
+
+      app_url:
+        description: "URL website"
+        required: true
+        type: string
+
+      app_icon:
+        description: "Icon aplikasi"
+        required: false
+        type: string
+
+      package_name:
+        description: "Package name"
+        required: false
+        default: "com.bramzx.webapk"
+        type: string
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Test
-        run: echo "Workflow jalan"
+      - name: Setup NodeJS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Show Inputs
+        run: |
+          echo "APP NAME: ${{ github.event.inputs.app_name }}"
+          echo "APP URL : ${{ github.event.inputs.app_url }}"
+          echo "ICON    : ${{ github.event.inputs.app_icon }}"
+          echo "PACKAGE : ${{ github.event.inputs.package_name }}"
+
+      - name: Build Dummy APK
+        run: |
+          mkdir output
+          echo "APK BUILD SUCCESS" > output/result.txt
+
+      - name: Upload Result
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-result
+          path: output/
